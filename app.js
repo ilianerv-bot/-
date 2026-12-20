@@ -14,3 +14,19 @@ const root=document.getElementById('chapters');titles.forEach((t,i)=>{const b=do
 function openQuiz(i){current=i;index=0;score=0;chosen=null;answered=false;document.getElementById('quiz').classList.remove('hidden');document.getElementById('qchapter').textContent=`Глава ${i+1} · ${titles[i]}`;render()}
 function render(){const q=demo[index%demo.length];document.getElementById('counter').textContent=`Вопрос ${index+1} / 25`;document.getElementById('bar').style.width=`${(index+1)/25*100}%`;document.getElementById('question').textContent=q.q;document.getElementById('feedback').textContent='';document.getElementById('next').disabled=true;document.getElementById('next').textContent='Ответить';const a=document.getElementById('answers');a.innerHTML='';chosen=null;answered=false;q.a.forEach((v,n)=>{const x=document.createElement('button');x.className='answer';x.textContent=`${'АБВГ'[n]}. ${v}`;x.onclick=()=>{if(answered)return;chosen=n;document.querySelectorAll('.answer').forEach(z=>z.classList.remove('selected'));x.classList.add('selected');document.getElementById('next').disabled=false};a.appendChild(x)})}
 document.getElementById('next').onclick=()=>{const q=demo[index%demo.length];if(!answered){answered=true;const ok=chosen===q.c;if(ok)score++;document.querySelectorAll('.answer').forEach((x,n)=>{if(n===q.c)x.classList.add('correct');else if(n===chosen)x.classList.add('wrong')});document.getElementById('feedback').textContent=(ok?'Верно. ':'Неверно. ')+q.e;document.getElementById('next').textContent=index===24?'Результат':'Далее';return}if(index===24){document.getElementById('question').textContent=`Результат: ${score} из 25`;document.getElementById('answers').innerHTML=`<p>Демонстрационный режим: пока доступны 5 проверочных вопросов, повторяемых для проверки интерфейса. Финальный банк из 25 уникальных вопросов на главу будет внесён после редакторской сверки с источником.</p>`;document.getElementById('feedback').textContent='';document.getElementById('next').textContent='Закрыть';document.getElementById('next').onclick=()=>document.getElementById('quiz').classList.add('hidden');completed.add(current);document.getElementById('progress').textContent=`${completed.size} из 13 пройдено`;return}index++;render()};document.getElementById('close').onclick=()=>document.getElementById('quiz').classList.add('hidden');
+// Автоматическое открытие главы по параметру в URL (например, ?chapter=01)
+window.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  const chapter = params.get('chapter');
+  
+  if (chapter) {
+    // Находим карточку главы на странице по её номеру (например, "01") и кликаем по ней
+    const cards = document.querySelectorAll('[data-chapter], .card, .chapter-card, button, a');
+    for (const el of cards) {
+      if (el.textContent.trim().startsWith(chapter.padStart(2, '0'))) {
+        el.click();
+        break;
+      }
+    }
+  }
+});
